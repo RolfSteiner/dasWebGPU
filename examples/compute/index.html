@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>dasWebGPU compute</title>
+<pre id="out">running</pre>
+<script type="module">
+// Loads the library build.ps1 made, starts the script and waits for its answer.
+// What happened is also left in window.report, for a test to read.
+const out = document.getElementById('out');
+const report = window.report = { state: 0, values: [], error: '', collects: 0 };
+const finish = (text) => { out.textContent = text; };
+
+try {
+	if (!navigator.gpu) throw new Error('this browser has no WebGPU');
+	const { default: createModule } = await import('./build/compute_lib.mjs');
+	const M = await createModule();
+	const ctx = M._compute_lib_create();
+	if (!ctx) throw new Error(`create failed: ${M.UTF8ToString(Number(M._compute_lib_last_error(0n)))}`);
+
+	M._compute_lib_start(ctx);
+	const startedAt = performance.now();
+	const poll = () => {
+		M._compute_lib_collect(ctx);
+		report.collects++;
+		report.state = M._compute_lib_state(ctx);
+		if (report.state === 1) {
+			for (let i = 0; i < 8; i++) report.values.push(M._compute_lib_result_at(ctx, i));
+			finish(`ok: ${report.values.join(', ')}`);
+		} else if (report.state < 0) {
+			report.error = 'the script failed, see the console';
+			finish(report.error);
+		} else if (performance.now() - startedAt > 20000) {
+			report.state = -2;
+			report.error = 'no answer after 20 s';
+			finish(report.error);
+		} else {
+			setTimeout(poll, 0);
+		}
+	};
+	poll();
+} catch (error) {
+	report.state = -3;
+	report.error = String(error && error.stack || error);
+	finish(report.error);
+}
+</script>
+</html>

@@ -1,0 +1,25 @@
+options gen2
+require daslib/daspkg
+
+[export]
+def package() {
+    package_name("dasWebGPU")
+    package_description("WebGPU bindings for daslang programs compiled to WebAssembly (emscripten's emdawnwebgpu)")
+    package_author("RolfSteiner")
+    package_tag("graphics")
+    package_tag("webgpu")
+    package_tag("gpu")
+    package_tag("wasm")
+}
+
+[export]
+def build() {
+    cmake_build()
+}
+
+[export]
+def release() {
+    release_wasm_build("emcmake cmake -S . -B _wasm_build -DDASLANG_DIR={get_das_root()} -DCMAKE_BUILD_TYPE=Release -G Ninja && cmake --build _wasm_build")
+    release_wasm_archive("_wasm/liblibDasModuleWebGPU.a")
+    release_emcc_arg("--use-port=emdawnwebgpu")
+}

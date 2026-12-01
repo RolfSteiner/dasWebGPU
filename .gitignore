@@ -1,0 +1,13 @@
+_build/
+_wasm_build/
+_wasm_build_st/
+_wasm/
+_wasm_st/
+*.shared_module
+*.pdb
+*.exp
+*.lib
+.cache/
+.das_module.manifest
+.das_module.*.manifest
+examples/*/build/
