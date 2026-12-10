@@ -40,13 +40,21 @@ module, and adds `--use-port=emdawnwebgpu` to the link.
 
 ## Building a program
 
-A library for a page to call (`daslang -lib`) names the archive and the port on the link line:
+A library for a page to call is compiled with `daslang -lib` to a wasm64 object and a C header:
 
 ```powershell
 daslang.exe -load_module <this package> -lib -lib-export-all compute.das -output build/compute_lib -- `
-    --jit-target=wasm64-unknown-emscripten `
-    "--jit-linker-string=<this package>/_wasm_st/liblibDasModuleWebGPU.a --use-port=emdawnwebgpu"
+    --jit-target=wasm64-unknown-emscripten
 ```
+
+daslang as it is released (0.6.6) stops there, and emscripten links the module: `emcc` with
+the object, daslang's wasm64 runtime archive, this package's archive and
+`--use-port=emdawnwebgpu`, the flags the runtime was built with (`-fwasm-exceptions
+-sWASM_LEGACY_EXCEPTIONS=0 -msimd128 -sMEMORY64=2`), and the functions of the header as
+`-sEXPORTED_FUNCTIONS`. A daslang whose `-lib` build links the ES module itself takes the last
+two on its link line instead:
+`"--jit-linker-string=<this package>/_wasm_st/liblibDasModuleWebGPU.a --use-port=emdawnwebgpu"`,
+which is what `build.ps1` of the example relies on.
 
 `-load_module` is not needed once the package is installed under the project's `modules/`.
 [examples/compute](examples/compute) is a complete case: `build.ps1` builds it, `node serve.mjs`
@@ -127,5 +135,5 @@ struct layouts from the vendored header, so the two must agree. Copy the port's 
 
 ## Licences
 
-`web_include/webgpu/webgpu.h` is the "WebGPU native" header, BSD 3-Clause; its text is at the top
-of the file.
+BSD 3-Clause, see [LICENSE](LICENSE). `web_include/webgpu/webgpu.h` is the "WebGPU native"
+header, BSD 3-Clause as well; its text is at the top of the file.

@@ -11,3 +11,4 @@ _wasm_st/
 .das_module.manifest
 .das_module.*.manifest
 examples/*/build/
+.codegraph/
